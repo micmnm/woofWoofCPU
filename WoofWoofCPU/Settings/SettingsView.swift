@@ -88,6 +88,9 @@ struct GeneralSettings: View {
                 .help("Hold ⌥ to see seconds")
                 Stepper("Rows shown in popover: \(settings.rowsShown)", value: $settings.rowsShown, in: SettingsStore.rowsShownRange)
                 Toggle("Mute bark", isOn: $settings.soundMuted)
+                Text("Always silent 22:00-08:00. To silence during a Focus, add the woofWoofCPU filter in System Settings > Focus.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Toggle("Launch at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in
                         // Syncing the toggle from SMAppService lands here too; only a user change acts.

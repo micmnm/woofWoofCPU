@@ -94,8 +94,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func playBark() {
-        guard !coordinator.settings.soundMuted else { return }
-        bark.play(coordinator.skin.barkSoundName)
+        guard !coordinator.settings.soundMuted, !QuietHours.contains(Date()) else { return }
+        Task { [weak self] in
+            guard !(await BarkFocusFilter.isSilencing()), let self else { return }
+            // The Focus lookup is async; the dog may have calmed or been muted meanwhile.
+            guard self.coordinator.mood == .barking, !self.coordinator.settings.soundMuted else { return }
+            self.bark.play(self.coordinator.skin.barkSoundName)
+        }
     }
 
     /// Re-barks at +10/+30/+90 s after the first bark while the dog is still in the red state.

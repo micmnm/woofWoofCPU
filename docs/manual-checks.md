@@ -13,7 +13,7 @@ Still to check by hand:
 - [ ] Launch at login: enable, approve in System Settings if asked, log out and in; switching it off while approval is pending works.
 - [ ] Right-click menu shows "Pause watching ▸" with 30 min / 1 h / until resumed; Resume appears while paused.
 - [ ] Right-click → "About woofWoofCPU" brings the panel to the front, with the bark credit readable in light and dark mode and working links.
-- [ ] `make dist` dmg mounts with the app and an Applications link; the app passes `codesign --verify --deep --strict` and launches after "Open Anyway".
+- [ ] `make dist` dmg mounts with the app and an Applications link; the app passes `codesign --verify --deep --strict` and launches with no "Open Anyway" step; `spctl --assess --type open --context context:primary-signature -v` on the dmg says "Notarized Developer ID".
 - [ ] Popover on a very short screen clips only at the bottom.
 - [ ] Popover over a full-screen app and on another Space.
 - [ ] Quit an app with unsaved changes (e.g. TextEdit): save prompt appears, row shows "Asking politely…" then "Still here — hold ⌥ to Kill"; nothing is killed automatically.
@@ -42,6 +42,7 @@ Strain-aware barking (Balanced, on the MacBook Air; `make miaw` for the load):
 9. Settings → Patrol on Snoozy (hold ⌥: "every 30 s"): detection gets coarser, bark timing stays in seconds.
 10. `bin/miawMiawCPU mem --gb 8 --for 6m` on Paranoid until it barks (memory pressure must reach warning), then ⋯ → Bowl → Huge on that row: the dog calms at once, the subtitle reads "· Huge bowl" and the dashed line moves up. Open ⋯ → Bowl, then press and release ⌥: the bowls switch to "up to … GB" and back while the menu stays open. Settings → Exceptions lists it; set it back to Regular to remove it.
 11. Leave the app idle 5 min: Activity Monitor shows < 1 % CPU.
+12. Quiet gate: bark sound checks (1, 8) only work 08:00-22:00; the dog still turns red but is silent 22:00-08:00. System Settings > Focus > (a Focus) > Focus Filters > add woofWoofCPU, turn "Silence bark" on, enable that Focus: `demo bark` shows the red dog and plays no sound, including reminders. Turn the Focus off (or the filter off): the next bark plays. A Focus without the filter does not silence it.
 
 ## Open questions
 

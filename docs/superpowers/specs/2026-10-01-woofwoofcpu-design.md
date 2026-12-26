@@ -27,7 +27,7 @@ Gap it fills (see `docs/research/2026-10-01-similar-apps.md`): popular monitors 
 
 - Monitors per-app and per-process **CPU** and **memory**.
 - Six-state animated menu bar dog; popover with top list and actions.
-- Bark sound (with mute).
+- Bark sound (with mute; always silent 22:00-08:00 local time and while a Focus with the woofWoofCPU filter is on, §5.1).
 - Sensitivity slider (Chill ↔ Paranoid) plus an Advanced section for exact numbers.
 - Strain-aware judging: the dog barks when the Mac is strained and an app is the cause, or when one process runs away. It learns what is usual for each app (§4.4).
 - Snooze, Ignore, Always ignore (an editable ignore list).
@@ -54,8 +54,8 @@ Gap it fills (see `docs/research/2026-10-01-similar-apps.md`): popular monitors 
 - **Tests:** Swift Testing (`import Testing`, `@Test`, `#expect`).
 - **Agent app:** `LSUIElement = YES` (no Dock icon, no app menu).
 - **Terms:** free, GPL-3.0; © 2026 Mircea Militaru. Issues welcome, pull requests not accepted.
-- **Distribution:** `make dist` builds an Apple silicon (arm64) Release app, ad-hoc signed and not notarized, keeps it and a drag-to-Applications disk image in `dist/` (`woofWoofCPU.app`, `woofWoofCPU-<version>.dmg`) and drops the build intermediates. The version comes from `MARKETING_VERSION` in `project.yml`.
-- **Signing:** automatic signing with the personal team ("Sign to Run Locally" is acceptable at first). Hardened runtime on, so notarization later is a config change rather than a rework.
+- **Distribution:** `make dist` builds an Apple silicon (arm64) Release app, Developer ID signed, with the dmg notarized and stapled (`notarytool` profile `woof-notary`), keeps it and a drag-to-Applications disk image in `dist/` (`woofWoofCPU.app`, `woofWoofCPU-<version>.dmg`) and drops the build intermediates. The version comes from `MARKETING_VERSION` in `project.yml`.
+- **Signing:** Debug builds use automatic signing; Release uses the Developer ID Application identity (team QLUS98L9LP) with timestamp and without the injected `get-task-allow` entitlement, which notarization rejects. Hardened runtime on.
 
 ### Repository layout
 
@@ -315,7 +315,7 @@ While the dog is still Barking, it barks again 10 s, 30 s and 90 s after the fir
 
 A regular window hosting SwiftUI, with three tabs:
 
-- **General:** sensitivity slider with an Advanced disclosure, Patrol (check interval), rows shown (N), launch at login (`SMAppService.mainApp`), mute bark.
+- **General:** sensitivity slider with an Advanced disclosure, Patrol (check interval), rows shown (N), launch at login (`SMAppService.mainApp`), mute bark (caption: always silent 22:00-08:00; add the woofWoofCPU filter in System Settings > Focus to silence during a Focus).
 - **Dog:** breed (skin) picker with a live preview of all six moods.
 - **Exceptions:** the bigger bowls, each with a bowl picker (Regular removes it; hold ⌥ for GB); the always-ignored apps and processes with remove buttons; the current snoozes with their expiry and a cancel button; and **Forget what's usual…**, which clears the learned usual usage after a confirmation.
 
@@ -355,6 +355,7 @@ Four skins exist; Settings shows only Classic and Pixel pup, as a segmented **Br
 - **ShibaSkin** is a vector head drawn with SwiftUI `Path`/`Canvas` and rendered with `ImageRenderer`.
 - Adding a skin is one new type; `SkinRegistry` lists them and Settings picks by `id`.
 - **Breed voices:** the two 8-bit skins and Shiba add a few lines to the CPU and memory bark banks; Classic uses only the default banks.
+- **Quiet gate:** `AppDelegate.playBark()` (first bark and reminders) plays nothing when muted, within `QuietHours` (22:00-08:00 local, `WoofCore`), or while a Focus filter says so. Visuals are unchanged. `BarkFocusFilter` is an App Intents `SetFocusFilterIntent` ("Silence bark"); the user adds it to a Focus in System Settings > Focus. It is read at bark time via `current`; an unconfigured filter or failed lookup counts as Focus off, and mood and mute are re-checked after the async lookup.
 - **Bark sound:** a bundled short `.caf` per skin, played with `NSSound`. The bundled `bark-pixel` and `bark-shiba` recordings (CC BY-SA 3.0, see README Credits) are used; the system "Funk" sound is only the fallback when a file is missing.
 
 ## 6. Persistence — `SettingsStore`
