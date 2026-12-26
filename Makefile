@@ -9,6 +9,8 @@ RELEASE_APP := $(DERIVED)/Build/Products/Release/woofWoofCPU.app
 MIAW := $(ROOT)/Tools/miawMiawCPU
 
 DIST := $(ROOT)/dist
+SIGN_IDENTITY ?= Developer ID Application: Mircea Militaru (QLUS98L9LP)
+NOTARY_PROFILE ?= woof-notary
 
 .PHONY: test project build run install dist miaw tidy clean
 
@@ -41,7 +43,7 @@ install: project
 	-pkill -x woofWoofCPU
 	ditto $(RELEASE_APP) /Applications/woofWoofCPU.app
 
-# Apple silicon only, ad-hoc signed (not notarized) app and drag-to-Applications dmg for direct download, kept in dist/;
+# Apple silicon only, Developer ID signed, notarized and stapled app and drag-to-Applications dmg for direct download, kept in dist/;
 # the ~1 GB of build intermediates is dropped afterwards.
 dist: project
 	xcodebuild -quiet -project $(ROOT)/WoofWoofCPU.xcodeproj -scheme WoofWoofCPU \
@@ -57,6 +59,12 @@ dist: project
 	hdiutil create -quiet -volname woofWoofCPU -srcfolder $(DIST)/dmg -format UDZO -ov \
 		"$(DIST)/woofWoofCPU-$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $(RELEASE_APP)/Contents/Info.plist).dmg"
 	rm -rf $(DIST)/dmg
+	for dmg in $(DIST)/*.dmg; do \
+		codesign --sign "$(SIGN_IDENTITY)" --timestamp "$$dmg" && \
+		xcrun notarytool submit "$$dmg" --keychain-profile $(NOTARY_PROFILE) --wait && \
+		xcrun stapler staple "$$dmg" && \
+		spctl --assess --type open --context context:primary-signature -v "$$dmg"; \
+	done
 	$(MAKE) tidy
 
 # Drops build intermediates; keeps the products in dist/ and bin/.
